@@ -79,8 +79,8 @@ defmodule Aoc2024.Day09 do
     free_space_size = Range.size(free_space_range)
     {file_range, file_id} = file_to_use
     file_size = Range.size(file_range)
-    free_space_start..free_space_end = free_space_range
-    file_range_start..file_range_end = file_range
+    free_space_start..free_space_end//_ = free_space_range
+    file_range_start..file_range_end//_ = file_range
 
     # always put "done" files on the back of the list - because we need to not reprocess them.
     # if this turns out to be a performance hit, we could keep processed files in a separate list and recombine
@@ -129,8 +129,8 @@ defmodule Aoc2024.Day09 do
   def print_disk_map({files, free_space}) do
     files ++ free_space
     |> Enum.sort_by(
-      fn {a.._, _} -> a
-      a.._ -> a
+      fn {a.._//_, _} -> a
+      a.._//_ -> a
     end)
     |> Enum.reduce("", fn thing, acc ->
       case thing do
@@ -196,8 +196,8 @@ defmodule Aoc2024.Day09 do
 
 
       valid_insertion_ranges =
-        Enum.filter(current_free_space, fn _..fs_b = fs->
-          file_start.._ = file_range
+        Enum.filter(current_free_space, fn _..fs_b//_ = fs->
+          file_start.._//_ = file_range
           (fs_b < file_start ) and Range.size(fs) >= file_size
         end )
 
@@ -218,7 +218,7 @@ defmodule Aoc2024.Day09 do
 
           new_free_space =
             [file_range | new_free_space]
-            |> Enum.sort_by(fn a.._ -> a end)
+            |> Enum.sort_by(fn a.._//_ -> a end)
 
           # IO.puts("I put that back in and now here's the new free_space #{inspect(new_free_space)}")
 
@@ -227,14 +227,14 @@ defmodule Aoc2024.Day09 do
         Range.size(available_space) > file_size ->
 
           # IO.puts("this hole #{inspect(available_space)} is too big for #{inspect(file)}")
-          free_start..free_end = available_space
+          free_start..free_end//_ = available_space
           moved_file_range = free_start..(free_start + file_size - 1)
           # IO.puts("#{inspect(file)} going to #{inspect(moved_file_range)}")
           remaining_free_space = (free_start + file_size)..free_end
 
           new_free_space =
             [file_range, remaining_free_space] ++ new_free_space
-            |> Enum.sort_by(fn a.._ -> a end)
+            |> Enum.sort_by(fn a.._//_ -> a end)
 
           # IO.puts("putting this guy #{inspect(remaining_free_space)} back")
           new_files = [{moved_file_range, file_id} | current_files]
